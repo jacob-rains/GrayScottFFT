@@ -1,0 +1,16 @@
+# Images
+*.[Pp][Nn][Gg]
+*.[Jj][Pp][Gg]
+*.[Jj][Pp][Ee][Gg]
+*.[Ff][Ii][Gg]
+
+# Videos
+*.[Mm][Oo][Vv]
+*.[Aa][Vv][Ii]
+*.[Mm][Pp]4
+
+# Octave workspace file
+octave-workspace
+
+# Directories
+.vscode/
