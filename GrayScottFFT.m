@@ -6,10 +6,27 @@
 % it under the terms of the BSD 3-Clause License.
 clear
 
+% Compute spatial derivatives with FFT
+function dwdt = dfft(t, w, kx, ky, e1, e2, k, F)
+	t = t(:, 1);
+	w = w(:, 1);
+	% Get u & v from w
+	u = ravel(real(w));
+	v = ravel(imag(w));
+	% Compute Laplacians
+	d2u = real(ifft(-kx .^ 2 .* fft(u, [], 2), [], 2) + ifft(-ky .^ 2 .* fft(u, [], 1), [], 1));
+	d2v = real(ifft(-kx .^ 2 .* fft(v, [], 2), [], 2) + ifft(-ky .^ 2 .* fft(v, [], 1), [], 1));
+	% Compute right-hand sides of ODE
+	dudt = e1 * d2u - u .* v .^ 2 + F * (1 - u);
+	dvdt = e2 * d2v + u .* v .^ 2 - (k + F) * v;
+	% Package data back into complex number
+	dwdt = complex(dudt(:), dvdt(:));
+end
+
 % Problem domain
 L = 2; % Box dimension
 T = 8000; % Maximum time
-N = 256; % Number of spatial divisions 
+N = 128; % Number of spatial divisions 
 Nt = 10; % Number of timesteps
 dx = L / N; % Spatial grid distance
 
@@ -65,28 +82,5 @@ clf
 surf(xx, yy, u, 'LineStyle', 'none')
 % Top-down view
 view(0, 90)
-
-% Compute spatial derivatives with FFT
-function dwdt = dfft(t, w, kx, ky, e1, e2, k, F)
-    arguments
-        t (:, 1) % Time (unused)
-        w (:, 1) % Current solution (u = Re(w), v = Im(w))
-        kx (:, :) % X-direction wavenumbers
-        ky (:, :) % Y-direction wavenumbers
-        e1 % U-equation diffusion coefficient
-        e2 % V-equation diffusion coefficient
-        k % Kill rate
-        F % Feed rate
-    end
-    % Get u & v from w
-    u = ravel(real(w));
-    v = ravel(imag(w));
-    % Compute Laplacians
-    d2u = real(ifft(-kx .^ 2 .* fft(u, [], 2), [], 2) + ifft(-ky .^ 2 .* fft(u, [], 1), [], 1));
-    d2v = real(ifft(-kx .^ 2 .* fft(v, [], 2), [], 2) + ifft(-ky .^ 2 .* fft(v, [], 1), [], 1));
-    % Compute right-hand sides of ODE
-    dudt = e1 * d2u - u .* v .^ 2 + F * (1 - u);
-    dvdt = e2 * d2v + u .* v .^ 2 - (k + F) * v;
-    % Package data back into complex number
-    dwdt = complex(dudt(:), dvdt(:));
-end
+% Hold for viewing
+waitfor(gcf)
