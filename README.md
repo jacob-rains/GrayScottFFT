@@ -1,5 +1,6 @@
 # GrayScottFFT
 A small MATLAB script that solves the time-dependent Gray-Scott equations using the Fast Fourier Transform (FFT)
+<p align="center"><img src="https://raw.githubusercontent.com/jacob-rains/GrayScottFFT/main/GrayScott-Animation.webp" alt="Gray-Scott Simulation"></p>
 
 ## Gray-Scott Equations
 The Gray-Scott equations are a pair of time-dependent, nonlinear, partial differential equations:
