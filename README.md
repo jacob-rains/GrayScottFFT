@@ -36,6 +36,13 @@ F&=0.028\text{ and }k=0.062
 ```
 and many more can be explored [here](https://groups.csail.mit.edu/mac/projects/amorphous/GrayScott/).
 
+## Using with Octave
+With slight modifications it is possible to run this code with GNU Octave instead of MATLAB.  To make these modifications, run
+```
+git switch octave
+```
+to change branches to the octave branch.
+
 ## License
 GrayScottFFT is free software and is licensed under the [BSD 3-Clause License](LICENSE.txt)
 
