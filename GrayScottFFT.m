@@ -5,12 +5,14 @@
 % This program is free software: you can redistribute it and/or modify
 % it under the terms of the BSD 3-Clause License.
 clear
+animate = true; % Animate results?
+sav = true; % Save the animation?
 
 % Problem domain
 L = 2; % Box dimension
-T = 8000; % Maximum time
+T = 6000; % Maximum time
 N = 256; % Number of spatial divisions 
-Nt = 10; % Number of timesteps
+Nt = 600; % Number of timesteps
 dx = L / N; % Spatial grid distance
 
 % Create computational domain
@@ -26,10 +28,10 @@ t = linspace(0, T, Nt);
 
 e1 = 2e-5; % U-equation diffusion coefficient
 e2 = 1e-5; % V-equation diffusion coefficient
-F = 0.055; % U species feed rate
-k = 0.062; % V species kill rate
-%F = 0.04;
-%k = 0.06;
+F = 0.04; % U species feed rate
+k = 0.06; % V species kill rate
+%F = 0.055;
+%k = 0.062;
 %F = 0.028;
 %k = 0.062;
   
@@ -65,6 +67,44 @@ clf
 surf(xx, yy, u, 'LineStyle', 'none')
 % Top-down view
 view(0, 90)
+
+%% Animation
+im = cell(Nt, 1);
+fig = figure(1);
+colormap jet
+if animate
+    for i = 1:Nt
+        clf
+        surf(xx, yy, ravel(ut(i, :)), 'LineStyle', 'none')
+        lighting gouraud
+        shading interp
+        material dull
+        view(0, 90)
+        xlim([-L / 2, L / 2])
+        ylim([-L / 2, L / 2])
+        zlim([0, 1])
+        axis off
+%         light("Position", [0, 0, 2])
+        light
+        fig.Position = [1, 1, 1920, 1080];
+        drawnow
+        frame = getframe(fig);
+        im{i} = frame2im(frame);
+    end
+end
+% Save to file after animation
+if animate && sav
+    filename = "GrayScott";
+    ext = "Uncompressed AVI";
+    v = VideoWriter(filename, ext);
+%     v.LosslessCompression = true;
+    v.FrameRate = 60;
+    open(v);
+    for i = 1:Nt
+        writeVideo(v, im{i});
+    end
+    close(v);
+end
 
 % Compute spatial derivatives with FFT
 function dwdt = dfft(t, w, kx, ky, e1, e2, k, F)
